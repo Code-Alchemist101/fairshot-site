@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FairShot — Technical hiring for the AI era</title>
+  <meta name="description" content="Assess how candidates work with AI, not just what they submit. FairShot helps teams evaluate AI-assisted technical performance through behavioral telemetry, reviewer evidence, and integrity-aware scoring." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #121933;
+      --card: rgba(255,255,255,0.06);
+      --text: #f5f7ff;
+      --muted: #b6bfd8;
+      --line: rgba(255,255,255,0.12);
+      --accent: #7aa2ff;
+      --accent-2: #8cf0c8;
+      --max: 1120px;
+      --radius: 20px;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(122,162,255,.22), transparent 28%),
+        radial-gradient(circle at top right, rgba(140,240,200,.16), transparent 24%),
+        linear-gradient(180deg, #09101f 0%, #0b1020 45%, #0d1326 100%);
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(9,16,31,.72);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 72px;
+    }
+    .brand { font-size: 1.1rem; font-weight: 800; letter-spacing: .2px; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: .95rem; }
+    .nav-cta {
+      padding: 11px 16px; border-radius: 999px; border: 1px solid rgba(122,162,255,.4);
+      background: rgba(122,162,255,.14); color: var(--text); font-weight: 700;
+    }
+    .hero { padding: 72px 0 40px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; gap: 8px; align-items: center;
+      padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.04); color: var(--accent-2); font-size: .86rem; font-weight: 700;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      line-height: 1.02; margin: 0 0 16px;
+      letter-spacing: -0.04em;
+    }
+    .lede { font-size: 1.12rem; color: var(--muted); max-width: 60ch; }
+    .hero-actions { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 20px; border-radius: 14px; font-weight: 700; border: 1px solid transparent;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #9a8cff); color: #08101f; }
+    .btn-secondary { border-color: var(--line); background: rgba(255,255,255,.04); color: var(--text); }
+    .hero-card, .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .hero-card { padding: 22px; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 18px; }
+    .stat {
+      padding: 18px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    }
+    .stat strong { display: block; font-size: 1.7rem; margin-bottom: 4px; }
+    section { padding: 42px 0; }
+    .section-head { max-width: 760px; margin-bottom: 24px; }
+    .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: 0 0 10px; letter-spacing: -0.03em; }
+    .section-head p { margin: 0; color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card { padding: 22px; }
+    .card h3 { margin: 0 0 10px; font-size: 1.12rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .step { display: grid; gap: 10px; }
+    .step .n {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      background: rgba(122,162,255,.16); color: var(--accent-2); font-weight: 800;
+      border: 1px solid rgba(122,162,255,.24);
+    }
+    .quote {
+      padding: 24px; font-size: 1.15rem; color: #e9eeff;
+      background: linear-gradient(135deg, rgba(122,162,255,.12), rgba(140,240,200,.08));
+      border: 1px solid rgba(255,255,255,.12); border-radius: 20px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .pill {
+      padding: 10px 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.04); color: #dce3fb; font-size: .92rem;
+    }
+    .cta {
+      padding: 30px; border-radius: 24px; background: linear-gradient(135deg, rgba(122,162,255,.18), rgba(154,140,255,.18));
+      border: 1px solid rgba(255,255,255,.14);
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: center;
+    }
+    form { display: grid; gap: 12px; }
+    input, textarea {
+      width: 100%; padding: 14px 15px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14); background: rgba(7,12,25,.7); color: var(--text);
+      font: inherit;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .small { color: var(--muted); font-size: .92rem; }
+    footer { padding: 28px 0 50px; color: var(--muted); }
+    .foot { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 22px; }
+    @media (max-width: 920px) {
+      .hero-grid, .grid-3, .grid-2, .cta { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">Fair<span>Shot</span></a>
+      <div class="nav-links">
+        <a href="#problem">Problem</a>
+        <a href="#solution">Solution</a>
+        <a href="#how">How it works</a>
+        <a href="#pilot">Pilot</a>
+      </div>
+      <a class="nav-cta" href="#pilot">Request demo</a>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Pilot-stage product · AI-era technical hiring</div>
+          <h1>Assess how candidates <em>work with AI</em>, not just what they submit.</h1>
+          <p class="lede">
+            FairShot is a managed AI-assisted assessment platform built for the new reality of software hiring.
+            It captures behavioral telemetry across coding sessions and helps reviewers distinguish strategic AI use,
+            real problem solving, and blind copying.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#pilot">Join the pilot</a>
+            <a class="btn btn-secondary" href="#solution">See how it works</a>
+          </div>
+          <div class="pill-row">
+            <span class="pill">Process-aware evaluation</span>
+            <span class="pill">Managed AI-assisted sessions</span>
+            <span class="pill">Reviewer evidence and integrity signals</span>
+          </div>
+        </div>
+        <aside class="hero-card">
+          <div class="quote">
+            The future of technical hiring is not about banning AI. It is about understanding who uses it with judgment, speed, and real problem-solving ability.
+          </div>
+          <div class="stats">
+            <div class="stat"><strong>51</strong><span>behavioral signals</span></div>
+            <div class="stat"><strong>7</strong><span>collaboration archetypes</span></div>
+            <div class="stat"><strong>HACI</strong><span>human–AI collaboration index</span></div>
+            <div class="stat"><strong>Pilot</strong><span>small-group rollout ready</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="problem">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Traditional hiring breaks when AI changes the way people work.</h2>
+          <p>
+            Two candidates can submit the same correct answer for very different reasons. One may reason, debug, and adapt AI output.
+            Another may paste the first plausible solution. Final-output-only evaluation cannot tell the difference.
+          </p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Final output hides process</h3>
+            <p>Correct code no longer proves understanding when AI can generate working solutions in seconds.</p>
+          </div>
+          <div class="card">
+            <h3>AI use is not the problem</h3>
+            <p>The real question is whether a candidate uses AI strategically, critically, and productively.</p>
+          </div>
+          <div class="card">
+            <h3>Hiring needs better evidence</h3>
+            <p>Interviewers need observable signals about how candidates prompt, edit, iterate, debug, and decide.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="solution">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>A behavioral telemetry layer for AI-assisted technical assessment.</h2>
+          <p>
+            FairShot turns the coding session itself into evidence. Instead of scoring only the end result, it helps reviewers inspect how work happened across the browser, editor, and managed assessment flow.
+          </p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What FairShot looks at</h3>
+            <p>
+              Session behavior such as typing, paste patterns, prompt interaction, code evolution, workflow timing, and review signals that indicate whether AI output was evaluated or simply accepted.
+            </p>
+          </div>
+          <div class="card">
+            <h3>What FairShot helps answer</h3>
+            <p>
+              Did the candidate think independently before asking for help? Did they refine prompts? Did they edit AI output? Did they test and debug intentionally? Was the session reviewable and trustworthy?
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>How it works</h2>
+          <p>Built for controlled pilot assessments, with telemetry capture, session evidence, and reviewer-facing analysis.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card step">
+            <div class="n">1</div>
+            <h3>Run a managed assessment</h3>
+            <p>Candidates complete a technical task in a structured environment designed for AI-era workflows rather than AI-free fiction.</p>
+          </div>
+          <div class="card step">
+            <div class="n">2</div>
+            <h3>Capture behavioral evidence</h3>
+            <p>FairShot collects session-level telemetry from the assessment flow to preserve the path, not only the final deliverable.</p>
+          </div>
+          <div class="card step">
+            <div class="n">3</div>
+            <h3>Support reviewer decisions</h3>
+            <p>Reviewers get evidence, integrity-aware summaries, and collaboration signals to make more informed judgments.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Who this is for</h2>
+          <p>Best suited today for pilot-stage partners who want better signal than traditional coding tests.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Startups hiring engineers</h3>
+            <p>Teams that want to evaluate tool-augmented performance, not just memorized problem solving.</p>
+          </div>
+          <div class="card">
+            <h3>Bootcamps and training programs</h3>
+            <p>Programs that need evidence of how learners use AI to solve problems, not only whether they finish tasks.</p>
+          </div>
+          <div class="card">
+            <h3>Universities and placement cells</h3>
+            <p>Academic settings exploring fairer AI-era technical evaluation for emerging developers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What makes it different</h2>
+          <p>FairShot is built around a simple belief: AI should make hiring more honest, not less measurable.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Not anti-AI</h3>
+            <p>We do not assume candidates should avoid tools. We focus on whether they use them well.</p>
+          </div>
+          <div class="card">
+            <h3>Not output-only</h3>
+            <p>We help evaluate process, reasoning, iteration, and evidence that final code alone cannot reveal.</p>
+          </div>
+          <div class="card">
+            <h3>Not black-box scoring only</h3>
+            <p>Human reviewers stay in the loop with reviewable session evidence and integrity-aware context.</p>
+          </div>
+          <div class="card">
+            <h3>Built for the AI era</h3>
+            <p>The system is designed for real AI-assisted work rather than pretending modern engineers work without AI.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pilot">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <h2 style="margin:0 0 10px; font-size: clamp(1.8rem,4vw,2.6rem); letter-spacing:-0.03em;">Open to a small pilot group</h2>
+            <p style="margin:0 0 14px; color: var(--muted); max-width: 58ch;">
+              FairShot is currently best suited for a small, curated pilot with hiring teams, bootcamps, or university partners.
+              If you want to test AI-era technical evaluation with real reviewer workflows, let’s talk.
+            </p>
+            <p class="small">
+              Current stage: pilot-ready for controlled users. Not yet marketed as broad self-serve enterprise software.
+            </p>
+          </div>
+          <form action="https://formspree.io/f/your-form-id" method="POST">
+            <input type="text" name="name" placeholder="Your name" required />
+            <input type="email" name="email" placeholder="Work email" required />
+            <input type="text" name="company" placeholder="Company or institution" />
+            <textarea name="message" placeholder="Tell me how you would like to use FairShot"></textarea>
+            <button class="btn btn-primary" type="submit">Request pilot access</button>
+            <div class="small">Replace the form action with your Formspree, Tally, or custom API endpoint before publishing.</div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <strong style="color:#fff;">FairShot</strong><br />
+        Technical hiring for the AI era.
+      </div>
+      <div>
+        Built for early validation, pilot conversations, and product discovery.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
