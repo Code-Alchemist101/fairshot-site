@@ -1,509 +1,893 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FairShot — Technical hiring for the AI era</title>
-    <meta name="description" content="Assess how candidates work with AI, not just what they submit. FairShot helps teams evaluate AI-assisted technical performance through behavioral telemetry, reviewer evidence, and integrity-aware scoring." />
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FairShot — Process-Aware Technical Hiring</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0c0e14;
+      --ink-2: #1a1d28;
+      --paper: #f5f2eb;
+      --paper-2: #ede9df;
+      --accent: #d4522a;
+      --accent-2: #2a6dd4;
+      --gold: #c9a84c;
+      --muted: #6b6858;
+      --line: rgba(12,14,20,0.12);
+      --max: 1140px;
+    }
 
-    <style>
-        :root {
-            --bg: #0b1020;
-            --bg-soft: #121933;
-            --card: rgba(255,255,255,0.06);
-            --text: #f5f7ff;
-            --muted: #b6bfd8;
-            --line: rgba(255,255,255,0.12);
-            --accent: #7aa2ff;
-            --accent-2: #8cf0c8;
-            --max: 1120px;
-            --radius: 20px;
-            --shadow: 0 20px 60px rgba(0,0,0,.35);
-        }
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            color: var(--text);
-            background:
-                radial-gradient(circle at top left, rgba(122,162,255,.22), transparent 28%),
-                radial-gradient(circle at top right, rgba(140,240,200,.16), transparent 24%),
-                linear-gradient(180deg, #09101f 0%, #0b1020 45%, #0d1326 100%);
-            line-height: 1.55;
-        }
-        a { color: inherit; text-decoration: none; }
-        .wrap { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
-        
-        .nav {
-            position: sticky; top: 0; z-index: 20;
-            backdrop-filter: blur(14px);
-            background: rgba(9,16,31,.72);
-            border-bottom: 1px solid var(--line);
-        }
-        .nav-inner {
-            display: flex; align-items: center; justify-content: space-between;
-            min-height: 72px;
-        }
-        .brand { font-size: 1.1rem; font-weight: 800; letter-spacing: .2px; }
-        .brand span { color: var(--accent-2); }
-        .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: .95rem; }
-        .nav-cta {
-            padding: 11px 16px; border-radius: 999px; border: 1px solid rgba(122,162,255,.4);
-            background: rgba(122,162,255,.14); color: var(--text); font-weight: 700;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
-        /* Chart Container Support */
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 100%;
-            margin-left: auto;
-            margin-right: auto;
-            height: 300px;
-        }
-        @media (min-width: 768px) { .chart-container { height: 350px; } }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
 
-        .hero { padding: 72px 0 40px; }
-        .hero-grid {
-            display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: center;
-        }
-        .eyebrow {
-            display: inline-flex; gap: 8px; align-items: center;
-            padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line);
-            background: rgba(255,255,255,.04); color: var(--accent-2); font-size: .86rem; font-weight: 700;
-            margin-bottom: 18px;
-        }
-        h1 {
-            font-size: clamp(2.5rem, 6vw, 4.5rem);
-            line-height: 1.02; margin: 0 0 16px;
-            letter-spacing: -0.04em;
-        }
-        .lede { font-size: 1.12rem; color: var(--muted); max-width: 60ch; }
-        .hero-actions { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            padding: 14px 20px; border-radius: 14px; font-weight: 700; border: 1px solid transparent; cursor: pointer;
-        }
-        .btn-primary { background: linear-gradient(135deg, var(--accent), #9a8cff); color: #08101f; }
-        .btn-secondary { border-color: var(--line); background: rgba(255,255,255,.04); color: var(--text); }
-        .hero-card, .card {
-            background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
-            backdrop-filter: blur(10px);
-        }
-        .hero-card { padding: 22px; }
-        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 18px; }
-        .stat {
-            padding: 18px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-        }
-        .stat strong { display: block; font-size: 1.7rem; margin-bottom: 4px; }
-        section { padding: 42px 0; }
-        .section-head { max-width: 760px; margin-bottom: 24px; }
-        .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: 0 0 10px; letter-spacing: -0.03em; }
-        .section-head p { margin: 0; color: var(--muted); }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-        .card { padding: 22px; }
-        .card h3 { margin: 0 0 10px; font-size: 1.12rem; }
-        .card p { margin: 0; color: var(--muted); }
-        .step { display: grid; gap: 10px; }
-        .step .n {
-            width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-            background: rgba(122,162,255,.16); color: var(--accent-2); font-weight: 800;
-            border: 1px solid rgba(122,162,255,.24);
-        }
-        .quote {
-            padding: 24px; font-size: 1.15rem; color: #e9eeff;
-            background: linear-gradient(135deg, rgba(122,162,255,.12), rgba(140,240,200,.08));
-            border: 1px solid rgba(255,255,255,.12); border-radius: 20px;
-        }
-        .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-        .pill {
-            padding: 10px 12px; border-radius: 999px; border: 1px solid var(--line);
-            background: rgba(255,255,255,.04); color: #dce3fb; font-size: .92rem;
-        }
-        .cta {
-            padding: 30px; border-radius: 24px; background: linear-gradient(135deg, rgba(122,162,255,.18), rgba(154,140,255,.18));
-            border: 1px solid rgba(255,255,255,.14);
-            display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: center;
-        }
-        form { display: grid; gap: 12px; }
-        input, textarea {
-            width: 100%; padding: 14px 15px; border-radius: 14px;
-            border: 1px solid rgba(255,255,255,.14); background: rgba(7,12,25,.7); color: var(--text);
-            font: inherit;
-        }
-        textarea { min-height: 120px; resize: vertical; }
-        .small { color: var(--muted); font-size: .92rem; }
-        footer { padding: 28px 0 50px; color: var(--muted); }
-        .foot { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 22px; }
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 999; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.45;
+    }
 
-        /* Report Specific Tabs */
-        .tab-btn {
-            background: none; border: none; padding: 10px 20px; color: var(--muted); font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.3s;
-        }
-        .tab-btn.active { color: var(--accent); border-color: var(--accent); }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
 
-        @media (max-width: 920px) {
-            .hero-grid, .grid-3, .grid-2, .cta { grid-template-columns: 1fr; }
-            .nav-links { display: none; }
-        }
-    </style>
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      padding: 0 24px;
+      background: rgba(245,242,235,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; max-width: var(--max); margin: 0 auto;
+    }
+    .brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem; letter-spacing: -0.02em;
+    }
+    .brand em { color: var(--accent); font-style: normal; }
+    .nav-links {
+      display: flex; gap: 36px;
+      font-size: 0.875rem; font-weight: 500; color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      padding: 10px 20px;
+      background: var(--ink); color: var(--paper);
+      font-size: 0.875rem; font-weight: 600;
+      border-radius: 6px; transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--accent); }
+    a { color: inherit; text-decoration: none; }
 
-    <!-- Chosen Palette: Deep Midnight (User's Theme) with Sky Blue Accents -->
-    <!-- Application Structure Plan: 
-         1. Integration: I am embedding the research content into the existing FairShot landing page structure.
-         2. Section "The Science": Added between 'How it works' and 'Pilot' to provide empirical evidence for the product.
-         3. Content: 
-            - Framework visualization (51 signals doughnut).
-            - Methodology summary (2000 sessions).
-            - Findings Explorer (Supervised vs Unsupervised interactive tabs).
-         Rationale: Demonstrating the 96.75% accuracy of the XGBoost pipeline directly supports FairShot's claim that AI usage is quantifiable and reviewable.
-    -->
-    <!-- Visualization & Content Choices: 
-         - Signal Distribution -> Goal: Inform -> Doughnut Chart (Chart.js). Visualizes the 5 taxonomy groups.
-         - Paradigms -> Goal: Inform -> Polar Area (Chart.js). Shows the 7 collaboration archetypes.
-         - SHAP Feature Importance -> Goal: Compare -> Horizontal Bar (Chart.js). Proves process features > raw counts.
-         - PCA Spectrum -> Goal: Relationship -> Scatter Plot (Chart.js). Visualizes the "spectrum" of behavioral overlap.
-    -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh;
+      display: grid; align-items: center;
+      padding: 120px 0 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg-line {
+      position: absolute; top: 0; right: 0; width: 55%; height: 100%;
+      background: var(--paper-2);
+      clip-path: polygon(12% 0%, 100% 0%, 100% 100%, 0% 100%);
+      z-index: 0;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem; font-weight: 500;
+      color: var(--accent); letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero-label::before {
+      content: '';
+      width: 28px; height: 2px; background: var(--accent);
+    }
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.4rem);
+      line-height: 1.05; letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-lede {
+      font-size: 1.1rem; font-weight: 300;
+      color: var(--muted); line-height: 1.65;
+      max-width: 50ch; margin-bottom: 36px;
+    }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center;
+      padding: 14px 24px; border-radius: 8px;
+      font-size: 0.925rem; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-dark { background: var(--ink); color: var(--paper); }
+    .btn-dark:hover { background: var(--accent); }
+    .btn-outline {
+      border: 1.5px solid var(--ink);
+      color: var(--ink); background: transparent;
+    }
+    .btn-outline:hover { background: var(--ink); color: var(--paper); }
+
+    /* hero right panel */
+    .hero-right { position: relative; }
+    .hero-stat-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .h-stat {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 24px 22px;
+      border-radius: 12px;
+      position: relative; overflow: hidden;
+    }
+    .h-stat.accent-bg { background: var(--accent); }
+    .h-stat.blue-bg { background: var(--accent-2); }
+    .h-stat.gold-bg { background: var(--gold); color: var(--ink); }
+    .h-stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.6rem; line-height: 1;
+      margin-bottom: 6px;
+    }
+    .h-stat-label {
+      font-size: 0.8rem; font-weight: 500;
+      opacity: 0.7; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .h-stat::after {
+      content: '';
+      position: absolute; bottom: -20px; right: -20px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+
+    .hero-quote {
+      margin-top: 14px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 22px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.05rem; line-height: 1.5;
+      color: var(--ink);
+      position: relative;
+    }
+    .hero-quote::before {
+      content: '"';
+      position: absolute; top: -14px; left: 18px;
+      font-size: 4rem; color: var(--accent);
+      line-height: 1; font-family: 'DM Serif Display', serif;
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 100px 0; }
+    .section-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; font-weight: 500;
+      color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      line-height: 1.1; letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.05rem; font-weight: 300;
+      color: var(--muted); max-width: 60ch;
+      line-height: 1.65;
+    }
+
+    /* ── PROBLEM SECTION ── */
+    .problem { background: var(--ink); color: var(--paper); }
+    .problem .section-tag { color: var(--gold); }
+    .problem .section-sub { color: rgba(245,242,235,0.6); }
+    .problem-cards {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 2px;
+      margin-top: 56px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 16px; overflow: hidden;
+    }
+    .p-card {
+      padding: 36px 32px;
+      background: rgba(255,255,255,0.04);
+      border-right: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+    }
+    .p-card:last-child { border-right: none; }
+    .p-card-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 3.5rem; color: rgba(255,255,255,0.06);
+      position: absolute; top: 16px; right: 24px;
+      line-height: 1;
+    }
+    .p-card h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem; margin-bottom: 12px;
+    }
+    .p-card p { font-weight: 300; color: rgba(245,242,235,0.6); line-height: 1.65; font-size: 0.95rem; }
+
+    /* ── RESEARCH SECTION ── */
+    .research-section { background: var(--paper-2); }
+    .research-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: start; margin-top: 56px;
+    }
+    .research-signals {
+      display: grid; gap: 12px;
+    }
+    .signal-row {
+      display: grid; grid-template-columns: auto 1fr auto;
+      align-items: center; gap: 16px;
+      padding: 16px 20px;
+      background: white; border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .signal-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .signal-label { font-weight: 500; font-size: 0.9rem; }
+    .signal-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem; font-weight: 500;
+      color: var(--muted);
+    }
+    .signal-bar-wrap {
+      height: 4px; background: var(--line); border-radius: 99px;
+      margin-top: 6px; overflow: hidden;
+    }
+    .signal-bar { height: 100%; border-radius: 99px; }
+
+    .research-right { display: grid; gap: 20px; }
+    .r-stat-card {
+      padding: 28px 28px 24px;
+      background: white; border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    .r-stat-card .big {
+      font-family: 'DM Serif Display', serif;
+      font-size: 3rem; line-height: 1; margin-bottom: 6px;
+    }
+    .r-stat-card .big.red { color: var(--accent); }
+    .r-stat-card .big.blue { color: var(--accent-2); }
+    .r-stat-card p { font-size: 0.9rem; font-weight: 300; color: var(--muted); line-height: 1.55; }
+    .r-stat-card h4 { font-weight: 600; font-size: 0.975rem; margin-bottom: 6px; }
+
+    /* ── ARCHETYPES ── */
+    .archetypes-section { background: white; }
+    .archetype-list {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 10px; margin-top: 56px;
+    }
+    .arch-card {
+      padding: 22px 16px;
+      border-radius: 12px; border: 1.5px solid var(--line);
+      text-align: center;
+      transition: all 0.25s;
+      cursor: default; position: relative;
+    }
+    .arch-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(212,82,42,0.12);
+    }
+    .arch-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin: 0 auto 14px;
+    }
+    .arch-name {
+      font-weight: 600; font-size: 0.78rem;
+      line-height: 1.4; color: var(--ink);
+    }
+    .arch-pct {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem; color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .hiw-section { background: var(--paper); }
+    .hiw-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0; margin-top: 60px;
+      position: relative;
+    }
+    .hiw-steps::after {
+      content: '';
+      position: absolute; top: 32px; left: 16.66%; right: 16.66%;
+      height: 1px; background: var(--line); z-index: 0;
+    }
+    .hiw-step {
+      padding: 0 32px 0 0;
+      position: relative; z-index: 1;
+    }
+    .hiw-step:last-child { padding-right: 0; }
+    .step-num {
+      width: 64px; height: 64px; border-radius: 16px;
+      background: var(--ink); color: var(--paper);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Serif Display', serif; font-size: 1.5rem;
+      margin-bottom: 24px; flex-shrink: 0;
+    }
+    .hiw-step:nth-child(2) .step-num { background: var(--accent); }
+    .hiw-step:nth-child(3) .step-num { background: var(--accent-2); }
+    .hiw-step h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem; margin-bottom: 10px;
+    }
+    .hiw-step p { font-weight: 300; color: var(--muted); line-height: 1.65; font-size: 0.95rem; }
+
+    /* ── FEATURE IMPORTANCE ── */
+    .fi-section { background: var(--ink); color: var(--paper); }
+    .fi-section .section-tag { color: var(--gold); }
+    .fi-section .section-sub { color: rgba(245,242,235,0.6); }
+    .fi-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center; margin-top: 56px;
+    }
+    .fi-bars { display: grid; gap: 14px; }
+    .fi-bar-row { }
+    .fi-bar-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px;
+    }
+    .fi-bar-label {
+      font-size: 0.875rem; font-weight: 500;
+    }
+    .fi-bar-label span {
+      font-size: 0.75rem; font-weight: 400;
+      opacity: 0.5; margin-left: 6px;
+    }
+    .fi-bar-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem; color: var(--gold);
+    }
+    .fi-track {
+      height: 6px; background: rgba(255,255,255,0.08);
+      border-radius: 99px; overflow: hidden;
+    }
+    .fi-fill {
+      height: 100%; border-radius: 99px;
+      background: var(--accent);
+      animation: growBar 1.2s cubic-bezier(0.16,1,0.3,1) forwards;
+      transform-origin: left;
+    }
+    .fi-fill.process { background: var(--accent); }
+    .fi-fill.count { background: rgba(255,255,255,0.25); }
+    @keyframes growBar { from { width: 0; } }
+
+    .fi-callout {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 36px;
+    }
+    .fi-callout .big-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 5rem; line-height: 1; color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .fi-callout h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem; margin-bottom: 16px;
+    }
+    .fi-callout p { font-weight: 300; color: rgba(245,242,235,0.65); line-height: 1.65; }
+    .fi-callout .mono-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem; color: var(--gold);
+      margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* ── AUDIENCE ── */
+    .audience-section { background: var(--paper-2); }
+    .aud-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 56px; }
+    .aud-card {
+      background: white; border-radius: 14px;
+      border: 1px solid var(--line); padding: 36px 30px;
+      position: relative; overflow: hidden;
+    }
+    .aud-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .aud-card:nth-child(1)::before { background: var(--accent); }
+    .aud-card:nth-child(2)::before { background: var(--accent-2); }
+    .aud-card:nth-child(3)::before { background: var(--gold); }
+    .aud-card h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem; margin-bottom: 12px;
+    }
+    .aud-card p { font-weight: 300; color: var(--muted); line-height: 1.65; font-size: 0.95rem; }
+
+    /* ── CTA ── */
+    .cta-section { background: var(--accent); color: var(--paper); }
+    .cta-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start;
+    }
+    .cta-section .section-tag { color: rgba(245,242,235,0.65); }
+    .cta-section .section-title { color: var(--paper); }
+    .cta-section .section-sub { color: rgba(245,242,235,0.75); }
+    .cta-form { display: grid; gap: 12px; }
+    input, textarea {
+      width: 100%; padding: 14px 16px;
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      color: var(--paper); font: inherit; font-size: 0.95rem;
+      border-radius: 8px;
+      transition: border-color 0.2s;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(245,242,235,0.55); }
+    input:focus, textarea:focus {
+      outline: none; border-color: white;
+      background: rgba(255,255,255,0.2);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .cta-btn {
+      padding: 15px 28px;
+      background: var(--ink); color: var(--paper);
+      border: none; border-radius: 8px;
+      font: inherit; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+      text-align: center;
+    }
+    .cta-btn:hover { background: #1a1d28; }
+    .cta-note { font-size: 0.8rem; color: rgba(245,242,235,0.6); line-height: 1.6; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); color: var(--paper);
+      padding: 40px 0;
+    }
+    .foot-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .foot-brand {
+      font-family: 'DM Serif Display', serif; font-size: 1.3rem;
+    }
+    .foot-brand em { color: var(--accent); font-style: normal; }
+    .foot-right { font-size: 0.85rem; color: rgba(245,242,235,0.45); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px; background: var(--line);
+    }
+
+    /* ── ANIMATIONS ── */
+    .fade-up {
+      opacity: 0; transform: translateY(24px);
+      animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.22s; }
+    .delay-3 { animation-delay: 0.34s; }
+    .delay-4 { animation-delay: 0.46s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 960px) {
+      .hero-grid, .research-grid, .hiw-steps, .fi-grid, .cta-grid { grid-template-columns: 1fr; gap: 40px; }
+      .archetype-list { grid-template-columns: repeat(4, 1fr); }
+      .problem-cards, .aud-grid { grid-template-columns: 1fr; }
+      .hero-bg-line { display: none; }
+      .hiw-steps::after { display: none; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .archetype-list { grid-template-columns: repeat(2,1fr); }
+      section { padding: 70px 0; }
+    }
+  </style>
 </head>
 <body>
-    <nav class="nav">
-        <div class="wrap nav-inner">
-            <a class="brand" href="#top">Fair<span>Shot</span></a>
-            <div class="nav-links">
-                <a href="#problem">Problem</a>
-                <a href="#solution">Solution</a>
-                <a href="#science">The Science</a>
-                <a href="#how">How it works</a>
-                <a href="#pilot">Pilot</a>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="#top">Fair<em>Shot</em></a>
+      <div class="nav-links">
+        <a href="#problem">Problem</a>
+        <a href="#research">Research</a>
+        <a href="#archetypes">Archetypes</a>
+        <a href="#how">How it works</a>
+        <a href="#pilot">Pilot</a>
+      </div>
+      <a class="nav-cta" href="#pilot">Request demo</a>
+    </div>
+  </nav>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg-line"></div>
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-label fade-up">Research-backed · AI-era technical hiring</div>
+            <h1 class="fade-up delay-1">Assess <em>how</em> candidates work with AI — not just what they submit.</h1>
+            <p class="hero-lede fade-up delay-2">
+              FairShot is a process-aware technical assessment platform grounded in peer-reviewed research on behavioral telemetry. It captures 51 signals across coding sessions to distinguish strategic AI use from blind copying.
+            </p>
+            <div class="hero-actions fade-up delay-3">
+              <a class="btn btn-dark" href="#pilot">Join the pilot</a>
+              <a class="btn btn-outline" href="#research">See the research</a>
             </div>
-            <a class="nav-cta" href="#pilot">Request demo</a>
+          </div>
+          <div class="hero-right fade-up delay-2">
+            <div class="hero-stat-grid">
+              <div class="h-stat">
+                <div class="h-stat-num">51</div>
+                <div class="h-stat-label">Behavioral signals captured</div>
+              </div>
+              <div class="h-stat accent-bg">
+                <div class="h-stat-num">96.75%</div>
+                <div class="h-stat-label">Model accuracy on synthetic benchmark</div>
+              </div>
+              <div class="h-stat gold-bg">
+                <div class="h-stat-num">7</div>
+                <div class="h-stat-label">Human–AI collaboration archetypes</div>
+              </div>
+              <div class="h-stat blue-bg">
+                <div class="h-stat-num">HACI</div>
+                <div class="h-stat-label">Human–AI Collaboration Index</div>
+              </div>
+            </div>
+            <div class="hero-quote fade-up delay-4">
+              The future of hiring is not about banning AI — it is about understanding who uses it with judgment, speed, and real problem-solving ability.
+            </div>
+          </div>
         </div>
-    </nav>
+      </div>
+    </section>
 
-    <main id="top">
-        <section class="hero">
-            <div class="wrap hero-grid">
-                <div>
-                    <div class="eyebrow">Pilot-stage product · AI-era technical hiring</div>
-                    <h1>Assess how candidates <em>work with AI</em>, not just what they submit.</h1>
-                    <p class="lede">
-                        FairShot is a managed AI-assisted assessment platform built for the new reality of software hiring.
-                        It captures behavioral telemetry across coding sessions and helps reviewers distinguish strategic AI use,
-                        real problem solving, and blind copying.
-                    </p>
-                    <div class="hero-actions">
-                        <a class="btn btn-primary" href="#pilot">Join the pilot</a>
-                        <a class="btn btn-secondary" href="#science">See the research</a>
-                    </div>
-                    <div class="pill-row">
-                        <span class="pill">Process-aware evaluation</span>
-                        <span class="pill">Managed AI-assisted sessions</span>
-                        <span class="pill">Reviewer evidence and integrity signals</span>
-                    </div>
-                </div>
-                <aside class="hero-card">
-                    <div class="quote">
-                        The future of technical hiring is not about banning AI. It is about understanding who uses it with judgment, speed, and real problem-solving ability.
-                    </div>
-                    <div class="stats">
-                        <div class="stat"><strong>51</strong><span>behavioral signals</span></div>
-                        <div class="stat"><strong>7</strong><span>collaboration archetypes</span></div>
-                        <div class="stat"><strong>HACI</strong><span>human–AI collaboration index</span></div>
-                        <div class="stat"><strong>96.7%</strong><span>XGBoost Accuracy</span></div>
-                    </div>
-                </aside>
-            </div>
-        </section>
-
-        <!-- PROBLEM -->
-        <section id="problem">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2 class="text-white">Traditional hiring breaks when AI changes the way people work.</h2>
-                    <p>
-                        Two candidates can submit the same correct answer for very different reasons. One may reason, debug, and adapt AI output.
-                        Another may paste the first plausible solution. Final-output-only evaluation cannot tell the difference.
-                    </p>
-                </div>
-                <div class="grid-3">
-                    <div class="card">
-                        <h3>Final output hides process</h3>
-                        <p>Correct code no longer proves understanding when AI can generate working solutions in seconds.</p>
-                    </div>
-                    <div class="card">
-                        <h3>AI use is not the problem</h3>
-                        <p>The real question is whether a candidate uses AI strategically, critically, and productively.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Hiring needs better evidence</h3>
-                        <p>Interviewers need observable signals about how candidates prompt, edit, iterate, debug, and decide.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- THE SCIENCE: RESEARCH INTEGRATION -->
-        <section id="science" class="bg-[rgba(255,255,255,0.02)] border-y border-[var(--line)]">
-            <div class="wrap">
-                <div class="section-head">
-                    <div class="eyebrow">The Research Engine</div>
-                    <h2 class="text-white">Built on Behavioral Telemetry</h2>
-                    <p>
-                        FairShot isn't just a hypothesis. It's built on the methodology defined in "Behavioral Telemetry for Process-Aware Evaluation of AI-Assisted Programming." We map 51 unique signals to quantify the Human-AI collaboration process.
-                    </p>
-                </div>
-
-                <div class="grid-2 mb-12">
-                    <div class="card bg-slate-900/40">
-                        <h3 class="text-sky-400 mb-4 font-bold uppercase tracking-wider text-sm">Telemetry Taxonomy</h3>
-                        <div class="chart-container">
-                            <canvas id="signalsChart"></canvas>
-                        </div>
-                        <p class="mt-4 text-xs text-center opacity-60 italic">Breakdown of the 51 behavioral signals captured by the FairShot engine.</p>
-                    </div>
-                    <div class="flex flex-col justify-center space-y-4">
-                        <div class="p-4 bg-white/5 rounded-xl border border-white/10">
-                            <h4 class="font-bold text-accent-2 mb-1">Process over Presence</h4>
-                            <p class="text-sm opacity-80">Our engine identifies not just *if* AI was used, but *how*. It differentiates between "Accept-and-Forget" and "Iterative Refinement" archetypes.</p>
-                        </div>
-                        <div class="p-4 bg-white/5 rounded-xl border border-white/10">
-                            <h4 class="font-bold text-accent mb-1">Evidence-Based Integrity</h4>
-                            <p class="text-sm opacity-80">By analyzing typing dynamics and code evolution, we detect blind pasting vs. strategic tool-augmented coding.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Methodology & Analytics Tabs -->
-                <div class="card p-0 overflow-hidden">
-                    <div class="flex border-b border-white/10 bg-white/5">
-                        <button class="tab-btn active" onclick="showReportTab('supervised', this)">Supervised Prediction</button>
-                        <button class="tab-btn" onclick="showReportTab('unsupervised', this)">Behavioral Spectrum</button>
-                    </div>
-                    <div class="p-6">
-                        <div id="supervised-tab" class="grid-2">
-                            <div>
-                                <h3 class="text-white">96.75% Pattern Recovery</h3>
-                                <p class="mb-4">Using an XGBoost pipeline, we can recover candidate collaboration labels with high precision. This proves that process behaviors are uniquely identifiable.</p>
-                                <div class="p-3 bg-accent/10 border border-accent/20 rounded-lg">
-                                    <span class="text-accent font-bold">Key Finding:</span> Editing and refining AI output (Process Features) provide 3.4x more predictive value than raw prompt counts.
-                                </div>
-                            </div>
-                            <div class="chart-container">
-                                <canvas id="importanceChart"></canvas>
-                            </div>
-                        </div>
-                        <div id="unsupervised-tab" class="hidden grid-2">
-                            <div>
-                                <h3 class="text-white">The Behavioral Spectrum</h3>
-                                <p class="mb-4">Unsupervised clustering reveals that developer behavior isn't binary (cheating vs not). It's an entangled spectrum of collaboration.</p>
-                                <div class="p-3 bg-accent-2/10 border border-accent-2/20 rounded-lg">
-                                    <span class="text-accent-2 font-bold">Scientific Context:</span> Silhouette score of 0.0872 confirms that AI-assisted workflows are naturally overlapping, requiring nuanced telemetry, not rigid flags.
-                                </div>
-                            </div>
-                            <div class="chart-container">
-                                <canvas id="pcaChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SOLUTION -->
-        <section id="solution">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2 class="text-white">A behavioral telemetry layer for technical assessment.</h2>
-                    <p>
-                        FairShot turns the coding session itself into evidence. Instead of scoring only the end result, it helps reviewers inspect how work happened across the browser, editor, and managed assessment flow.
-                    </p>
-                </div>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3>What FairShot looks at</h3>
-                        <p>
-                            Session behavior such as typing, paste patterns, prompt interaction, code evolution, workflow timing, and review signals that indicate whether AI output was evaluated or simply accepted.
-                        </p>
-                    </div>
-                    <div class="card">
-                        <h3>What FairShot helps answer</h3>
-                        <p>
-                            Did the candidate think independently before asking for help? Did they refine prompts? Did they edit AI output? Did they test and debug intentionally? Was the session reviewable and trustworthy?
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- HOW IT WORKS -->
-        <section id="how">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2 class="text-white">How it works</h2>
-                    <p>Built for controlled pilot assessments, with telemetry capture, session evidence, and reviewer-facing analysis.</p>
-                </div>
-                <div class="grid-3">
-                    <div class="card step">
-                        <div class="n">1</div>
-                        <h3>Run a managed assessment</h3>
-                        <p>Candidates complete a technical task in a structured environment designed for AI-era workflows rather than AI-free fiction.</p>
-                    </div>
-                    <div class="card step">
-                        <div class="n">2</div>
-                        <h3>Capture behavioral evidence</h3>
-                        <p>FairShot collects session-level telemetry from the assessment flow to preserve the path, not only the final deliverable.</p>
-                    </div>
-                    <div class="card step">
-                        <div class="n">3</div>
-                        <h3>Support reviewer decisions</h3>
-                        <p>Reviewers get evidence, integrity-aware summaries, and collaboration signals to make more informed judgments.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PILOT -->
-        <section id="pilot">
-            <div class="wrap">
-                <div class="cta">
-                    <div>
-                        <h2 style="margin:0 0 10px; font-size: clamp(1.8rem,4vw,2.6rem); letter-spacing:-0.03em;">Open to a small pilot group</h2>
-                        <p style="margin:0 0 14px; color: var(--muted); max-width: 58ch;">
-                            FairShot is currently best suited for a small, curated pilot with hiring teams, bootcamps, or university partners.
-                            If you want to test AI-era technical evaluation with real reviewer workflows, let’s talk.
-                        </p>
-                        <p class="small">
-                            Current stage: pilot-ready for controlled users. Integrating research frameworks from KL University simulation studies.
-                        </p>
-                    </div>
-                    <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Demo request received. In a real environment, this would submit to your API.');">
-                        <input type="text" name="name" placeholder="Your name" required />
-                        <input type="email" name="email" placeholder="Work email" required />
-                        <input type="text" name="company" placeholder="Company or institution" />
-                        <textarea name="message" placeholder="Tell me how you would like to use FairShot"></textarea>
-                        <button class="btn btn-primary" type="submit">Request pilot access</button>
-                    </form>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <div class="wrap foot">
-            <div>
-                <strong style="color:#fff;">FairShot</strong><br />
-                Technical hiring for the AI era.
-            </div>
-            <div>
-                Built for early validation, pilot conversations, and product discovery. <br>
-                Based on: <em>Behavioral Telemetry for Process-Aware Evaluation of AI-Assisted Programming</em> (2025).
-            </div>
+    <!-- PROBLEM -->
+    <section class="problem" id="problem">
+      <div class="wrap">
+        <div class="section-tag">The Problem</div>
+        <h2 class="section-title">Traditional evaluation breaks when AI rewrites the process.</h2>
+        <p class="section-sub">Two candidates can submit identical correct code for completely different reasons. Final-output evaluation is blind to the difference.</p>
+        <div class="problem-cards">
+          <div class="p-card">
+            <span class="p-card-num">01</span>
+            <h3>Correct code proves nothing</h3>
+            <p>AI can generate working solutions in seconds. A polished final result no longer signals understanding, problem-solving, or independent thought.</p>
+          </div>
+          <div class="p-card">
+            <span class="p-card-num">02</span>
+            <h3>The question is <em>how</em>, not <em>whether</em></h3>
+            <p>Did they prompt strategically? Edit AI output critically? Debug intentionally? Or paste the first plausible result without verification?</p>
+          </div>
+          <div class="p-card">
+            <span class="p-card-num">03</span>
+            <h3>Reviewers lack evidence</h3>
+            <p>Hiring teams have no visibility into the collaboration process — only a deliverable stripped of every signal that actually mattered.</p>
+          </div>
         </div>
-    </footer>
+      </div>
+    </section>
 
-    <script>
-        // Tab Handling
-        function showReportTab(tabId, btn) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            
-            document.getElementById('supervised-tab').classList.add('hidden');
-            document.getElementById('unsupervised-tab').classList.add('hidden');
-            
-            document.getElementById(tabId + '-tab').classList.remove('hidden');
-        }
+    <!-- RESEARCH FOUNDATION -->
+    <section class="research-section" id="research">
+      <div class="wrap">
+        <div class="section-tag">Research Foundation</div>
+        <h2 class="section-title">Built on peer-reviewed behavioral telemetry research.</h2>
+        <p class="section-sub">FairShot's evaluation model is grounded in a controlled synthetic simulation study (Hosanna & Lalitha, KL University) that defined 51 signals across five behavioral categories — tested at 96.75% classification accuracy.</p>
 
-        // --- Data Visualizations ---
-        Chart.defaults.color = '#b6bfd8';
-        Chart.defaults.font.family = 'Inter';
+        <div class="research-grid">
+          <div class="research-signals">
+            <p style="font-size:0.875rem;font-weight:600;margin-bottom:8px;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;">Signal Distribution — 51 total</p>
+            <div class="signal-row">
+              <span class="signal-dot" style="background:#d4522a;"></span>
+              <div>
+                <div class="signal-label">Code Evolution</div>
+                <div class="signal-bar-wrap"><div class="signal-bar" style="width:59%;background:#d4522a;"></div></div>
+              </div>
+              <span class="signal-count">10 signals</span>
+            </div>
+            <div class="signal-row">
+              <span class="signal-dot" style="background:#2a6dd4;"></span>
+              <div>
+                <div class="signal-label">AI Prompt NLP</div>
+                <div class="signal-bar-wrap"><div class="signal-bar" style="width:100%;background:#2a6dd4;"></div></div>
+              </div>
+              <span class="signal-count">12 signals</span>
+            </div>
+            <div class="signal-row">
+              <span class="signal-dot" style="background:#c9a84c;"></span>
+              <div>
+                <div class="signal-label">IDE Interaction</div>
+                <div class="signal-bar-wrap"><div class="signal-bar" style="width:49%;background:#c9a84c;"></div></div>
+              </div>
+              <span class="signal-count">10 signals</span>
+            </div>
+            <div class="signal-row">
+              <span class="signal-dot" style="background:#6b6858;"></span>
+              <div>
+                <div class="signal-label">Keystroke Dynamics</div>
+                <div class="signal-bar-wrap"><div class="signal-bar" style="width:43%;background:#6b6858;"></div></div>
+              </div>
+              <span class="signal-count">9 signals</span>
+            </div>
+            <div class="signal-row">
+              <span class="signal-dot" style="background:#0c0e14;"></span>
+              <div>
+                <div class="signal-label">Temporal Workflow</div>
+                <div class="signal-bar-wrap"><div class="signal-bar" style="width:49%;background:#0c0e14;"></div></div>
+              </div>
+              <span class="signal-count">10 signals</span>
+            </div>
 
-        // 1. Signals Taxonomy
-        const ctxSignals = document.getElementById('signalsChart').getContext('2d');
-        new Chart(ctxSignals, {
-            type: 'doughnut',
-            data: {
-                labels: ['Code Evolution', 'IDE Interaction', 'Typing Dynamics', 'Prompting', 'Temporal Flow'],
-                datasets: [{
-                    data: [15, 12, 10, 8, 6],
-                    backgroundColor: ['#7aa2ff', '#8cf0c8', '#9a8cff', '#ff8c94', '#ffd08c'],
-                    borderWidth: 0,
-                    hoverOffset: 15
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '70%',
-                plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 15 } }
-                }
-            }
-        });
+            <div style="padding:18px 20px;background:white;border-radius:10px;border:1px solid var(--line);margin-top:4px;">
+              <p style="font-size:0.8rem;color:var(--muted);font-family:'DM Mono',monospace;">
+                Hosanna & Lalitha · KL University, AP, India<br>
+                <span style="color:var(--accent);">Behavioral Telemetry for Process-Aware Evaluation of AI-Assisted Programming</span>
+              </p>
+            </div>
+          </div>
 
-        // 2. Feature Importance (Supervised)
-        const ctxImportance = document.getElementById('importanceChart').getContext('2d');
-        new Chart(ctxImportance, {
-            type: 'bar',
-            data: {
-                labels: ['Refining Output', 'Editing AI Code', 'Adding to Output', 'Prompt Count', 'Total Keystrokes'],
-                datasets: [{
-                    label: 'Predictive Value (SHAP)',
-                    data: [0.88, 0.76, 0.62, 0.18, 0.12],
-                    backgroundColor: ['#7aa2ff', '#7aa2ff', '#7aa2ff', '#475569', '#475569'],
-                    borderRadius: 8
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false } },
-                    y: { grid: { display: false }, border: { display: false } }
-                },
-                plugins: { legend: { display: false } }
-            }
-        });
+          <div class="research-right">
+            <div class="r-stat-card">
+              <div class="big red">−20.25pts</div>
+              <h4>Removing AI Prompt signals drops accuracy by 20 points</h4>
+              <p>Ablation studies confirm that how a candidate interacts with AI output is by far the most predictive feature family — more than IDE activity, keystrokes, or code evolution combined.</p>
+            </div>
+            <div class="r-stat-card">
+              <div class="big blue">0.0872</div>
+              <h4>Silhouette score reveals a behavioral spectrum</h4>
+              <p>Unsupervised clustering shows collaboration styles don't form neat boxes — they exist on a continuum. The HACI index captures this gradient more faithfully than any binary label.</p>
+            </div>
+            <div class="r-stat-card">
+              <div class="big" style="color:var(--gold);font-size:2.4rem;">XGBoost</div>
+              <h4>96.75% held-out accuracy, robust 5-fold CV</h4>
+              <p>A StandardScaler + XGBoost pipeline successfully recovers intended synthetic archetype labels. Random Forest follows closely at 95.30%, both outperforming SVM significantly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        // 3. PCA Spectrum (Unsupervised)
-        function generateCluster(count, centerX, centerY, spread) {
-            return Array.from({length: count}, () => ({
-                x: centerX + (Math.random() - 0.5) * spread,
-                y: centerY + (Math.random() - 0.5) * spread
-            }));
-        }
+    <!-- ARCHETYPES -->
+    <section class="archetypes-section" id="archetypes">
+      <div class="wrap">
+        <div class="section-tag">Collaboration Archetypes</div>
+        <h2 class="section-title">Seven patterns of human–AI collaboration.</h2>
+        <p class="section-sub">FairShot maps every session to one of seven research-defined archetypes — from independent problem-solvers who barely touch AI, to blind copiers who paste without review.</p>
+        <div class="archetype-list">
+          <div class="arch-card">
+            <div class="arch-icon" style="background:#fff5f0;">🧠</div>
+            <div class="arch-name">Independent Solver</div>
+            <div class="arch-pct">22.9%</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon" style="background:#f0f4ff;">🤝</div>
+            <div class="arch-name">Structured Collaborator</div>
+            <div class="arch-pct">21.3%</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon" style="background:#fffbf0;">⚙️</div>
+            <div class="arch-name">Prompt Engineer Solver</div>
+            <div class="arch-pct">15.4%</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon" style="background:#f5fff5;">🔄</div>
+            <div class="arch-name">Iterative Debugger</div>
+            <div class="arch-pct">14.9%</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon" style="background:#f5f0ff;">🤖</div>
+            <div class="arch-name">AI-Dependent Constructor</div>
+            <div class="arch-pct">15.2%</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon" style="background:#f0faff;">🔍</div>
+            <div class="arch-name">Exploratory Learner</div>
+            <div class="arch-pct">5.7%</div>
+          </div>
+          <div class="arch-card" style="border-color:var(--accent);">
+            <div class="arch-icon" style="background:#fff0ee;">📋</div>
+            <div class="arch-name">Blind Copier</div>
+            <div class="arch-pct" style="color:var(--accent);">4.6%</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        const ctxPca = document.getElementById('pcaChart').getContext('2d');
-        new Chart(ctxPca, {
-            type: 'scatter',
-            data: {
-                datasets: [
-                    { label: 'Cluster A', data: generateCluster(50, 0, 0, 4), backgroundColor: 'rgba(122,162,255,0.5)' },
-                    { label: 'Cluster B', data: generateCluster(50, 2, 2, 4), backgroundColor: 'rgba(140,240,200,0.5)' },
-                    { label: 'Cluster C', data: generateCluster(50, -1, 3, 4), backgroundColor: 'rgba(154,140,255,0.5)' }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { grid: { color: 'rgba(255,255,255,0.05)' } },
-                    y: { grid: { color: 'rgba(255,255,255,0.05)' } }
-                },
-                plugins: {
-                    legend: { display: false }
-                }
-            }
-        });
-    </script>
+    <!-- FEATURE IMPORTANCE -->
+    <section class="fi-section" id="signals">
+      <div class="wrap">
+        <div class="section-tag">What the Research Found</div>
+        <h2 class="section-title" style="color:var(--paper);">Process beats output, every time.</h2>
+        <p class="section-sub">SHAP feature importance analysis reveals a clear hierarchy: how a candidate interacts with AI output predicts collaboration style far better than raw activity counts.</p>
+
+        <div class="fi-grid">
+          <div class="fi-bars">
+            <p style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:rgba(245,242,235,0.4);margin-bottom:6px;">SHAP Feature Importance</p>
+
+            <div class="fi-bar-row">
+              <div class="fi-bar-meta">
+                <span class="fi-bar-label">AI Output Edit Distance <span style="color:var(--accent);">process</span></span>
+                <span class="fi-bar-val">0.120</span>
+              </div>
+              <div class="fi-track"><div class="fi-fill process" style="width:100%;"></div></div>
+            </div>
+            <div class="fi-bar-row">
+              <div class="fi-bar-meta">
+                <span class="fi-bar-label">Prompt Refinement Count <span style="color:var(--accent);">process</span></span>
+                <span class="fi-bar-val">0.102</span>
+              </div>
+              <div class="fi-track"><div class="fi-fill process" style="width:85%;"></div></div>
+            </div>
+            <div class="fi-bar-row">
+              <div class="fi-bar-meta">
+                <span class="fi-bar-label">Max Paste Length <span style="color:var(--accent);">process</span></span>
+                <span class="fi-bar-val">0.089</span>
+              </div>
+              <div class="fi-track"><div class="fi-fill process" style="width:74%;"></div></div>
+            </div>
+            <div class="fi-bar-row">
+              <div class="fi-bar-meta">
+                <span class="fi-bar-label">Compile Events <span style="color:var(--accent);">process</span></span>
+                <span class="fi-bar-val">0.085</span>
+              </div>
+              <div class="fi-track"><div class="fi-fill process" style="width:71%;"></div></div>
+            </div>
+            <div class="fi-bar-row">
+              <div class="fi-bar-meta">
+                <span class="fi-bar-label">Avg Prompt Length <span style="color:var(--accent);">process</span></span>
+                <span class="fi-bar-val">0.078</span>
+              </div>
+              <div class="fi-track"><div class="fi-fill process" style="width:65%;"></div></div>
+            </div>
+
+            <div style="height:1px;background:rgba(255,255,255,0.1);margin:8px 0;"></div>
+
+            <div class="fi-bar-row">
+              <div class="fi-bar-meta">
+                <span class="fi-bar-label">Total Keystrokes <span>count only</span></span>
+                <span class="fi-bar-val">0.031</span>
+              </div>
+              <div class="fi-track"><div class="fi-fill count" style="width:26%;"></div></div>
+            </div>
+            <div class="fi-bar-row">
+              <div class="fi-bar-meta">
+                <span class="fi-bar-label">Files Opened <span>count only</span></span>
+                <span class="fi-bar-val">0.018</span>
+              </div>
+              <div class="fi-track"><div class="fi-fill count" style="width:15%;"></div></div>
+            </div>
+          </div>
+
+          <div class="fi-callout">
+            <div class="big-num">20pt</div>
+            <h3>accuracy drop when AI Prompt NLP signals are removed</h3>
+            <p>From 96.75% down to 76.50% — the single most dramatic finding from the ablation study. No other signal group comes close. Removing code evolution features actually <em>increased</em> accuracy slightly, suggesting partial redundancy.</p>
+            <p class="mono-note">
+              Source: Hosanna & Lalitha (2024) · Ablation Study, Fig. 5<br>
+              "AI interaction features are the most important feature family to consider."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="hiw-section" id="how">
+      <div class="wrap">
+        <div class="section-tag">How It Works</div>
+        <h2 class="section-title">Three steps to process-aware evaluation.</h2>
+        <p class="section-sub">FairShot is built for controlled pilot assessments — with telemetry capture, session evidence, and reviewer-facing analysis.</p>
+        <div class="hiw-steps">
+          <div class="hiw-step">
+            <div class="step-num">1</div>
+            <h3>Run a managed assessment</h3>
+            <p>Candidates complete a technical task in a structured environment designed for AI-era workflows — not an AI-free fiction that bears no resemblance to real work.</p>
+          </div>
+          <div class="hiw-step">
+            <div class="step-num">2</div>
+            <h3>Capture behavioral evidence</h3>
+            <p>FairShot collects 51 session-level telemetry signals spanning IDE interaction, prompt patterns, code evolution, keystrokes, and temporal flow — preserving the path, not just the destination.</p>
+          </div>
+          <div class="hiw-step">
+            <div class="step-num">3</div>
+            <h3>Support reviewer decisions</h3>
+            <p>Reviewers get integrity-aware summaries, archetype classification, a HACI score, and evidence packs that make collaboration style visible — keeping humans in the loop at every step.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIENCE -->
+    <section class="audience-section">
+      <div class="wrap">
+        <div class="section-tag">Who This Is For</div>
+        <h2 class="section-title">Pilot-ready for the teams that need it most.</h2>
+        <p class="section-sub">Best suited today for forward-thinking partners who want better signal than traditional coding tests can provide.</p>
+        <div class="aud-grid">
+          <div class="aud-card">
+            <h3>Startups hiring engineers</h3>
+            <p>Teams that want to evaluate tool-augmented performance in context — not memorized LeetCode solutions delivered under artificial constraints.</p>
+          </div>
+          <div class="aud-card">
+            <h3>Bootcamps & training programs</h3>
+            <p>Programs that need honest evidence of how learners use AI to solve problems — not just whether they submit something that runs.</p>
+          </div>
+          <div class="aud-card">
+            <h3>Universities & placement cells</h3>
+            <p>Academic settings exploring fair AI-era technical evaluation for emerging developers entering a workforce that already runs on AI assistance.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="pilot">
+      <div class="wrap">
+        <div class="cta-grid">
+          <div>
+            <div class="section-tag">Open Pilot</div>
+            <h2 class="section-title">Join a small, curated pilot group.</h2>
+            <p class="section-sub">FairShot is currently best suited for controlled pilots with hiring teams, bootcamps, or university partners. If you want to test AI-era technical evaluation with real reviewer workflows, let's talk.</p>
+            <div style="margin-top:28px;padding:20px 22px;background:rgba(255,255,255,0.12);border-radius:10px;border:1px solid rgba(255,255,255,0.2);">
+              <p style="font-size:0.85rem;font-weight:600;color:rgba(245,242,235,0.7);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Current stage</p>
+              <p style="font-size:0.9rem;color:var(--paper);font-weight:300;line-height:1.6;">Pilot-ready for controlled users. Research-backed, hypothesis-validated. Not yet marketed as broad self-serve enterprise software.</p>
+            </div>
+          </div>
+          <div>
+            <form class="cta-form" action="https://formspree.io/f/mbdqdjvd" method="POST">
+              <input type="text" name="name" placeholder="Your name" required />
+              <input type="email" name="email" placeholder="Work email" required />
+              <input type="text" name="company" placeholder="Company or institution" />
+              <textarea name="message" placeholder="Tell me how you'd use FairShot"></textarea>
+              <button class="cta-btn" type="submit">Request pilot access</button>
+            </form>
+            <p class="cta-note" style="margin-top:12px;">By submitting, you're joining a curated waitlist. No spam — just a direct conversation about whether FairShot is a fit for your team.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-inner">
+        <div>
+          <div class="foot-brand">Fair<em>Shot</em></div>
+          <p style="font-size:0.83rem;color:rgba(245,242,235,0.4);margin-top:4px;">Technical hiring for the AI era.</p>
+        </div>
+        <div class="foot-right">
+          Research by Hosanna & Lalitha · KL University, Guntur, AP<br>
+          Built for early validation, pilot conversations, and product discovery.
+        </div>
+      </div>
+    </div>
+  </footer>
+
 </body>
 </html>
